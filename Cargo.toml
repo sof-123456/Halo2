@@ -1,0 +1,12 @@
+[package]
+name = "rust_project"
+version = "0.1.0"
+edition = "2024"
+[dependencies]
+halo2_proofs = { git = "https://github.com/zcash/halo2.git", features = ["dev-graph"] }
+halo2curves = { git = "https://github.com/privacy-scaling-explorations/halo2curves.git" }
+plotters = "0.3"
+rand = "0.8"
+rand_core = "0.6"
+group = "0.13"
+ff = "0.13"
