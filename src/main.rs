@@ -8,6 +8,8 @@ use halo2_proofs::{
 };
 use rand_core::OsRng;
 use std::marker::PhantomData;
+use halo2_proofs::dev::CircuitLayout;
+use plotters::prelude::*;
 
 /// This represents an advice column at a certain row in the ConstraintSystem
 #[derive(Copy, Clone, Debug)]
@@ -272,8 +274,7 @@ impl<F: Field> Circuit<F> for MyCircuit<F> {
 
 // ANCHOR: dev-graph
 fn main() {
-    // Prepare the circuit you want to render.
-    // You don't need to include any witness variables.
+    // prepare circuit without witness values
     let a = Fp::random(OsRng);
     let instance = Fp::ONE + Fp::ONE;
     let lookup_table = vec![instance, a, a, Fp::zero()];
@@ -282,23 +283,14 @@ fn main() {
         lookup_table,
     };
 
-    // Create the area you want to draw on.
-    // Use SVGBackend if you want to render to .svg instead.
-    use plotters::prelude::*;
-    let root = BitMapBackend::new("layout.png", (1024, 768)).into_drawing_area();
+    // create image area for layout
+    let root = BitMapBackend::new("layout_only.png", (2048, 2048)).into_drawing_area();
     root.fill(&WHITE).unwrap();
-    let root = root
-        .titled("Example Circuit Layout", ("sans-serif", 60))
-        .unwrap();
+    let root = root.titled("Full Circuit Layout (Structure Only)", ("sans-serif", 60)).unwrap();
 
-    halo2_proofs::dev::CircuitLayout::default()
-        // You can optionally render only a section of the circuit.
-        .view_width(0..2)
-        .view_height(0..16)
-        // You can hide labels, which can be useful with smaller areas.
-        .show_labels(false)
-        // Render the circuit onto your area!
-        // The first argument is the size parameter for the circuit.
+    // render only layout (no values)
+    CircuitLayout::default()
+        .show_labels(true)
         .render(5, &circuit, &root)
         .unwrap();
 }
